@@ -17,3 +17,9 @@
   Content-Disposition: attachment; filename="laiktor.apk"
   X-Content-Type-Options: nosniff
   Cache-Control: private, no-store
+
+/downloads/laiktor.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="laiktor.zip"
+  X-Content-Type-Options: nosniff
+  Cache-Control: private, no-store
