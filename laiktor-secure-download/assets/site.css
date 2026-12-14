@@ -26,8 +26,8 @@ button { font: inherit; }
 .button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 .button-small { min-height: 46px; padding: 10px 17px; border-radius: 13px; font-size: 14px; }
 .page-shell { max-width: 1120px; margin: 0 auto; padding: 38px 24px 76px; }
-.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); align-items: center; gap: 48px; }
-.hero-copy { padding: 16px 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 24px; }
+.hero-copy { width: 100%; max-width: 820px; margin-inline: auto; padding: 16px 0; }
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: white; font-size: 13px; font-weight: 800; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 h1 { max-width: 690px; margin: 20px 0 15px; font-size: clamp(29px, 4.3vw, 45px); line-height: 1.45; font-weight: 900; letter-spacing: -.8px; }
@@ -98,7 +98,6 @@ h1 { max-width: 690px; margin: 20px 0 15px; font-size: clamp(29px, 4.3vw, 45px);
   .hero-description { font-size: 16px; }
   .download-actions { justify-content: stretch; }
   .button-large { width: 100%; }
-  .phone-frame { width: min(100%, 340px); height: 620px; }
   .features { margin-top: 28px; padding-top: 25px; }
   .feature-card { padding: 22px; }
   .feature-card h2 { font-size: 20px; }

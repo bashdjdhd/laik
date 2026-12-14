@@ -1,13 +1,22 @@
 'use strict';
 
 (() => {
-  const path = '/downloads/laiktor.apk';
-  const types = new Set(['application/vnd.android.package-archive', 'application/octet-stream']);
-  const screen = document.getElementById('phoneScreenBody');
+  const candidates = [
+    {
+      path: '/downloads/laiktor.apk',
+      filename: 'laiktor.apk',
+      types: ['application/vnd.android.package-archive', 'application/octet-stream']
+    },
+    {
+      path: '/downloads/laiktor.zip',
+      filename: 'laiktor.zip',
+      types: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream']
+    }
+  ];
+
   const status = document.getElementById('downloadStatus');
-  const tabs = [...document.querySelectorAll('[data-tab]')];
   const links = [...document.querySelectorAll('[data-download-link]')];
-  let ready = false;
+  let selectedFile = null;
 
   const message = (text, state = '') => {
     if (!status) return;
@@ -16,48 +25,73 @@
     status.classList.toggle('is-success', state === 'success');
   };
 
-  const switchTab = name => {
-    const view = document.getElementById(`view-${name}`);
-    if (!view || !screen) return;
-    screen.replaceChildren(view.content.cloneNode(true));
-    tabs.forEach(tab => {
-      const active = tab.dataset.tab === name;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-    });
-  };
-
-  tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
-
-  const safeLink = link => link.getAttribute('href') === path && location.protocol === 'https:';
-
-  const checkApk = async () => {
+  const checkFile = async candidate => {
     try {
-      const res = await fetch(path, {
+      const response = await fetch(candidate.path, {
         method: 'HEAD',
         cache: 'no-store',
         credentials: 'same-origin',
         redirect: 'error'
       });
-      const url = new URL(res.url || path, location.href);
-      const type = (res.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
-      const size = Number(res.headers.get('content-length') || 0);
-      ready = res.ok && !res.redirected && url.protocol === 'https:' &&
-        url.origin === location.origin && url.pathname === path &&
-        types.has(type) && (res.headers.get('content-disposition') || '').toLowerCase().includes('attachment') && size > 0;
-      message(ready ? 'ملف التطبيق جاهز للتنزيل.' : 'ملف APK غير متاح حالياً.', ready ? 'success' : 'error');
+
+      const responseUrl = new URL(response.url || candidate.path, location.href);
+      const contentType = (response.headers.get('content-type') || '')
+        .split(';', 1)[0].trim().toLowerCase();
+      const size = Number(response.headers.get('content-length') || 0);
+
+      return response.ok &&
+        !response.redirected &&
+        responseUrl.protocol === 'https:' &&
+        responseUrl.origin === location.origin &&
+        responseUrl.pathname === candidate.path &&
+        candidate.types.includes(contentType) &&
+        size > 0;
     } catch {
-      ready = false;
-      message('تعذّر التحقق من ملف التطبيق.', 'error');
+      return false;
     }
   };
 
-  links.forEach(link => link.addEventListener('click', event => {
-    if (safeLink(link) && ready) return;
-    event.preventDefault();
-    message(safeLink(link) ? 'ملف APK غير جاهز.' : 'رابط التنزيل غير صالح.', 'error');
-  }));
+  const initializeDownload = async () => {
+    // Prefer the smaller APK when both formats are present.
+    for (const candidate of candidates) {
+      if (await checkFile(candidate)) {
+        selectedFile = candidate;
+        break;
+      }
+    }
 
-  switchTab('feed');
-  checkApk();
+    if (!selectedFile) {
+      links.forEach(link => {
+        link.removeAttribute('href');
+        link.removeAttribute('download');
+        link.setAttribute('aria-disabled', 'true');
+      });
+      message('ملف التطبيق غير متاح حالياً. يرجى المحاولة لاحقاً.', 'error');
+      return;
+    }
+
+    links.forEach(link => {
+      link.href = selectedFile.path;
+      link.download = selectedFile.filename;
+      link.removeAttribute('aria-disabled');
+    });
+
+    message(
+      selectedFile.filename.endsWith('.apk')
+        ? 'ملف APK جاهز للتنزيل.'
+        : 'الملف المضغوط ZIP جاهز للتنزيل.',
+      'success'
+    );
+  };
+
+  links.forEach(link => {
+    link.addEventListener('click', event => {
+      if (!selectedFile || link.getAttribute('href') !== selectedFile.path) {
+        event.preventDefault();
+        message('ملف التطبيق غير جاهز للتنزيل حالياً.', 'error');
+      }
+    });
+  });
+
+  initializeDownload();
 })();
