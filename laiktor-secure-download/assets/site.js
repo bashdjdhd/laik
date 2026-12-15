@@ -3,6 +3,15 @@
 (() => {
   const candidates = [
     {
+      path: '/downloads/app-release.apk',
+      filename: 'app-release.apk',
+      types: [
+        'application/vnd.android.package-archive',
+        'application/octet-stream',
+        'application/x-android-package'
+      ]
+    },
+    {
       path: '/downloads/laiktor.apk',
       filename: 'laiktor.apk',
       types: ['application/vnd.android.package-archive', 'application/octet-stream']
