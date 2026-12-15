@@ -8,6 +8,11 @@
       types: ['application/vnd.android.package-archive', 'application/octet-stream']
     },
     {
+      path: '/downloads/laiktor-apk.zip',
+      filename: 'laiktor-apk.zip',
+      types: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream']
+    },
+    {
       path: '/downloads/laiktor.zip',
       filename: 'laiktor.zip',
       types: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream']
@@ -52,7 +57,6 @@
   };
 
   const initializeDownload = async () => {
-    // Prefer the smaller APK when both formats are present.
     for (const candidate of candidates) {
       if (await checkFile(candidate)) {
         selectedFile = candidate;
