@@ -42,3 +42,12 @@ headers:
   - path: /downloads/laiktor.zip
     name: Cache-Control
     value: private, no-store
+  - path: /downloads/app-release.apk
+    name: Content-Type
+    value: application/vnd.android.package-archive
+  - path: /downloads/app-release.apk
+    name: Content-Disposition
+    value: 'attachment; filename="app-release.apk"'
+  - path: /downloads/app-release.apk
+    name: Cache-Control
+    value: private, no-store

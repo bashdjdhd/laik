@@ -23,3 +23,9 @@
   Content-Disposition: attachment; filename="laiktor.zip"
   X-Content-Type-Options: nosniff
   Cache-Control: private, no-store
+
+/downloads/app-release.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="app-release.apk"
+  X-Content-Type-Options: nosniff
+  Cache-Control: private, no-store
