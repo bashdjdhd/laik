@@ -3,14 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f0">
+  <meta name="theme-color" content="#f5f5f5">
   <meta name="description" content="تطبيق لايكتور للأندرويد: شارك المنشورات وتفاعل مع الأصدقاء وتواصل ببساطة.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; upgrade-insecure-requests; require-trusted-types-for 'script'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'sha256-5HS8TzVrczN/SFMHGO+r+JHYOMNwCZy/yZ6ZRiLLMj8='; style-src 'self' 'sha256-MSkPEp0NdUu5//34ZteGnpQL51WtdGPVcl5zb3RDsh8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; upgrade-insecure-requests; require-trusted-types-for 'script'">
   <title>لايكتور — تحميل تطبيق الأندرويد</title>
   <link rel="stylesheet" href="/assets/site.css">
+  <style>
+html{background:#f5f5f5}
+body{background:#f5f5f5;position:relative;min-height:100vh}
+.aurora{position:fixed;left:0;right:0;pointer-events:none;z-index:0}
+.aurora-top{top:0;height:46vh;background:radial-gradient(60% 90% at 0% 0%,rgba(150,222,238,.6),rgba(150,222,238,0) 70%),radial-gradient(55% 80% at 100% 0%,rgba(252,170,188,.5),rgba(252,170,188,0) 70%)}
+.aurora-bottom{bottom:0;height:44vh;background:radial-gradient(75% 100% at 50% 100%,rgba(212,175,55,.45),rgba(212,175,55,.14) 45%,rgba(212,175,55,0) 75%)}
+body .site-header,body .page-shell{position:relative;z-index:1}
+body .site-header{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.75)}
+body .feature-card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:28px;box-shadow:0 10px 30px rgba(120,120,140,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+body .feature-icon{background:rgba(212,175,55,.14)}
+body .button-large{background:linear-gradient(135deg,#dcc35f,#c5b358);box-shadow:0 12px 28px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.release-date{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(120,120,140,.08),inset 0 1px 0 rgba(255,255,255,.9);font-size:.86rem;color:#4b4b52}
+.release-date svg{width:16px;height:16px;flex:none;fill:none;stroke:#b8962e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.release-date strong{font-weight:700;color:#2b2b30}
+.release-date[hidden]{display:none}
+</style>
   <script src="/assets/site.js" defer></script>
 </head>
 <body>
+  <div class="aurora aurora-top" aria-hidden="true"></div>
+  <div class="aurora aurora-bottom" aria-hidden="true"></div>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/" aria-label="لايكتور — الصفحة الرئيسية">لايكتور</a>
@@ -29,6 +47,11 @@
           </a>
         </div>
         <p id="downloadStatus" class="download-status" role="status" aria-live="polite">يتم التحقق من ملف التطبيق المتاح للتنزيل…</p>
+        <p id="releaseDate" class="release-date" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+          <span>2026/12/18آخر تحديث للتطبيق:</span>
+          <strong id="releaseDateValue"></strong>
+        </p>
       </div>
 
     </section>
@@ -70,5 +93,32 @@
     <article class="list-card"><span class="avatar">ح ح</span><div><p><strong>حماد حماد</strong></p><small>حساب موثق</small></div><span class="tag">صديق</span></article>
     <article class="list-card"><span class="avatar">ع</span><div><p><strong>عبدالله</strong></p><small>مقترح لك</small></div><span class="tag tag-filled">إضافة</span></article>
   </template>
+
+  <script>
+(function(){
+  var link=document.querySelector('[data-download-link]');
+  var box=document.getElementById('releaseDate');
+  var label=document.getElementById('releaseDateValue');
+  if(!link||!box||!label||!window.fetch)return;
+  function show(v){
+    var d=new Date(v);
+    if(isNaN(d.getTime()))return false;
+    label.textContent=d.toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'});
+    box.hidden=false;
+    return true;
+  }
+  var url=link.getAttribute('href');
+  fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){
+    var v=r.headers.get('last-modified');
+    if(v&&show(v))return;
+    var c=new AbortController();
+    return fetch(url,{headers:{Range:'bytes=0-0'},cache:'no-store',signal:c.signal}).then(function(r2){
+      var v2=r2.headers.get('last-modified');
+      c.abort();
+      if(v2)show(v2);
+    });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
