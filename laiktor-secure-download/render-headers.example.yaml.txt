@@ -1,0 +1,53 @@
+# Merge this headers block into the existing Render Static Site service.
+headers:
+  - path: /*
+    name: Content-Security-Policy
+    value: "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; upgrade-insecure-requests; require-trusted-types-for 'script'"
+  - path: /*
+    name: X-Content-Type-Options
+    value: nosniff
+  - path: /*
+    name: X-Frame-Options
+    value: DENY
+  - path: /*
+    name: Referrer-Policy
+    value: strict-origin-when-cross-origin
+  - path: /*
+    name: Permissions-Policy
+    value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  - path: /*
+    name: Cross-Origin-Opener-Policy
+    value: same-origin
+  - path: /*
+    name: Cross-Origin-Resource-Policy
+    value: same-origin
+  - path: /*
+    name: Strict-Transport-Security
+    value: max-age=31536000
+  - path: /downloads/laiktor.apk
+    name: Content-Type
+    value: application/vnd.android.package-archive
+  - path: /downloads/laiktor.apk
+    name: Content-Disposition
+    value: 'attachment; filename="laiktor.apk"'
+  - path: /downloads/laiktor.apk
+    name: Cache-Control
+    value: private, no-store
+  - path: /downloads/laiktor.zip
+    name: Content-Type
+    value: application/zip
+  - path: /downloads/laiktor.zip
+    name: Content-Disposition
+    value: 'attachment; filename="laiktor.zip"'
+  - path: /downloads/laiktor.zip
+    name: Cache-Control
+    value: private, no-store
+  - path: /downloads/app-release.apk
+    name: Content-Type
+    value: application/vnd.android.package-archive
+  - path: /downloads/app-release.apk
+    name: Content-Disposition
+    value: 'attachment; filename="app-release.apk"'
+  - path: /downloads/app-release.apk
+    name: Cache-Control
+    value: private, no-store
